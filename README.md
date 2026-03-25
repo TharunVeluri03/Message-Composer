@@ -87,16 +87,6 @@ I'm [Your Name] from [Company].
 I wanted to reach out about [topic].
 ```
 
-## Publishing on GitHub
-
-This project is already set up to be shared publicly as a starter repo.
-
-Before publishing, you may want to:
-- rename `whatsapp-tool.html` to `index.html` for cleaner GitHub Pages hosting
-- add screenshots or a demo GIF
-- add a license
-- update the project name and branding
-
 ## Notes
 
 - WhatsApp works through a standard `wa.me` link
