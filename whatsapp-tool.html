@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message Composer Starter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #222;
+    --green: #25D366;
+    --green-dim: #1a9e4a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --accent: #25D366;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .header {
+    margin-bottom: 40px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .header h1 span {
+    color: var(--green);
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  input[type="tel"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+
+  input[type="tel"]:focus {
+    border-color: var(--green);
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--green);
+  }
+
+  input[type="tel"]::placeholder {
+    color: var(--muted);
+  }
+
+  .template-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .channel-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .channel-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  .channel-tab:hover {
+    border-color: var(--green);
+    transform: translateY(-1px);
+  }
+
+  .channel-tab.active {
+    background: rgba(37, 211, 102, 0.12);
+    border-color: var(--green);
+  }
+
+  .channel-tab svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .channel-tab[data-channel="imessage"].active {
+    background: rgba(0, 122, 255, 0.14);
+    border-color: #007aff;
+  }
+
+  .tab {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { border-color: var(--green); color: var(--text); }
+  .tab.active { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+    min-height: 200px;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--green); }
+
+  .char-count {
+    text-align: right;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 6px;
+  }
+
+  .btn {
+    width: 100%;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
+    letter-spacing: -0.01em;
+  }
+
+  .btn:hover { background: #1fb85a; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+  .btn.imessage { background: #007aff; color: #fff; }
+  .btn.imessage:hover { background: #0069dd; }
+
+  .btn svg { width: 20px; height: 20px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green);
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .history {
+    margin-top: 8px;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+
+  .history-num { color: var(--text); }
+  .history-time { color: var(--muted); }
+  .history-badge {
+    background: #1a2e1a;
+    color: var(--green);
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  .channel-hint {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    line-height: 1.5;
+    margin-top: -6px;
+    margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Message <span>Starter</span></h1>
+    <p>// github-ready messaging template</p>
+  </div>
+
+	  <div class="card">
+	    <label>Name</label>
+	    <input type="text" id="name" placeholder="John" oninput="updateName()" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:var(--text);font-family:'DM Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;margin-bottom:20px;" />
+
+	    <label>Send Via</label>
+		    <div class="channel-tabs">
+		      <button type="button" class="channel-tab active" data-channel="whatsapp" onclick="setChannel('whatsapp', this)">
+	        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+	        WhatsApp
+	      </button>
+	      <button type="button" class="channel-tab" data-channel="imessage" onclick="setChannel('imessage', this)">
+	        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.486 3 2 6.925 2 11.75c0 2.63 1.34 5.046 3.67 6.689L4.8 22l4.278-1.892c.927.254 1.912.392 2.922.392 5.514 0 10-3.925 10-8.75S17.514 3 12 3Zm-3.5 6.25h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm7 4.5h-7a.75.75 0 0 1 0-1.5h7a.75.75 0 0 1 0 1.5Z"/></svg>
+	        iMessage
+		      </button>
+		    </div>
+		    <div class="channel-hint" id="channelHint">WhatsApp opens directly in a new tab.</div>
+
+		    <label>Phone Number</label>
+	    <input type="tel" id="phone" placeholder="+15551234567" />
+
+    <label>Message Template</label>
+    <div class="template-tabs">
+      <div class="tab active" onclick="setTemplate('intro', this)">Intro</div>
+      <div class="tab" onclick="setTemplate('followup', this)">Follow Up</div>
+      <div class="tab" onclick="setTemplate('checkin', this)">Check In</div>
+      <div class="tab" onclick="setTemplate('custom', this)">Custom</div>
+    </div>
+
+    <textarea id="message" oninput="updateCount()"></textarea>
+    <div class="char-count"><span id="charcount">0</span> characters</div>
+  </div>
+
+	  <button class="btn" id="sendBtn" onclick="sendMessage()">
+	    <span id="sendBtnIcon" aria-hidden="true">
+	      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+	    </span>
+	    <span id="sendBtnText">Open in WhatsApp</span>
+	  </button>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="sentCount">0</div>
+      <div class="stat-label">Sent Today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="totalCount">0</div>
+      <div class="stat-label">Total Sent</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px;" id="historyCard">
+    <div class="section-title">Recent Numbers</div>
+    <div class="history" id="historyList">
+      <div style="color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.78rem;">No messages sent yet</div>
+    </div>
+  </div>
+</div>
+
+	<div class="toast" id="toast">Opened in WhatsApp ✓</div>
+
+<script>
+	  const templates = {
+    intro: `Hi [Name],
+
+I'm [Your Name] from [Company].
+
+I wanted to reach out about [reason for contacting them].
+
+[Add one or two lines of value, context, or relevance here.]
+
+If helpful, I can share [demo / details / next steps].
+
+Best,
+[Your Name]`,
+
+    followup: `Hi [Name],
+
+Following up on my earlier note about [topic].
+
+[Remind them why this matters and what action you want them to take.]
+
+If now isn't the right time, no problem at all.
+
+Best,
+[Your Name]`,
+
+    checkin: `Hi [Name],
+
+Quick question about [topic].
+
+[Add short context here.]
+
+Would you be open to [call / reply / review / next step]?
+
+Thanks,
+[Your Name]`,
+
+	    custom: ``
+		  };
+
+	  const templateLabels = {
+	    intro: 'Intro',
+	    followup: 'Follow Up',
+	    checkin: 'Check In',
+	    custom: 'Custom'
+	  };
+
+	  const helperOrigin = (
+	    (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+	    && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+	  )
+	    ? window.location.origin
+	    : 'http://localhost:3838';
+
+	  const iMessageHelper = {
+	    healthUrl: `${helperOrigin}/api/health`,
+	    sendUrl: `${helperOrigin}/api/imessage`
+	  };
+
+	  const channelConfig = {
+	    whatsapp: {
+	      label: 'WhatsApp',
+	      storagePrefix: 'outreach_whatsapp',
+	      buttonText: 'Open in WhatsApp',
+	      successToast: 'Opened in WhatsApp ✓',
+	      copyToast: 'Opened in WhatsApp ✓',
+	      badge: 'WhatsApp',
+	      icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`
+	    },
+	    imessage: {
+	      label: 'iMessage',
+	      storagePrefix: 'outreach_imessage',
+	      buttonText: 'Open in iMessage',
+	      successToast: 'Opened in iMessage ✓',
+	      copyToast: 'Copied message and opened iMessage ✓',
+	      badge: 'iMessage',
+	      icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.486 3 2 6.925 2 11.75c0 2.63 1.34 5.046 3.67 6.689L4.8 22l4.278-1.892c.927.254 1.912.392 2.922.392 5.514 0 10-3.925 10-8.75S17.514 3 12 3Zm-3.5 6.25h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1 0-1.5Zm7 4.5h-7a.75.75 0 0 1 0-1.5h7a.75.75 0 0 1 0 1.5Z"/></svg>`
+	    }
+	  };
+
+	  let currentTemplate = 'intro';
+	  let currentChannel = 'whatsapp';
+	  let helperStatus = {
+	    checked: false,
+	    available: false,
+	    error: ''
+	  };
+
+	  document.getElementById('message').value = templates.intro;
+	  updateCount();
+	  refreshChannelState();
+	  checkIMessageHelper();
+
+  function setTemplate(key, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    currentTemplate = key;
+    if (key !== 'custom') {
+      const name = document.getElementById('name').value.trim() || '[Name]';
+      document.getElementById('message').value = templates[key].replace(/\[Name\]/g, name);
+    }
+    updateCount();
+  }
+
+  function updateName() {
+    if (currentTemplate === 'custom') return;
+    const name = document.getElementById('name').value.trim() || '[Name]';
+    document.getElementById('message').value = templates[currentTemplate].replace(/\[Name\]/g, name);
+    updateCount();
+  }
+
+	  function updateCount() {
+	    const len = document.getElementById('message').value.length;
+	    document.getElementById('charcount').textContent = len;
+	  }
+
+	  function normalizePhoneNumber(num) {
+	    let cleaned = num.replace(/[^\d+]/g, '');
+	    if (cleaned.startsWith('00')) cleaned = '+' + cleaned.slice(2);
+	    if (!cleaned.startsWith('+')) cleaned = '+' + cleaned.replace(/\+/g, '');
+	    return cleaned;
+	  }
+
+	  function getWhatsAppNumber(num) {
+	    return normalizePhoneNumber(num).replace(/\+/g, '');
+	  }
+
+	  function getStorageKey(key) {
+	    return `${channelConfig[currentChannel].storagePrefix}_${key}`;
+	  }
+
+	  function getChannelStats() {
+	    const today = new Date().toDateString();
+	    const lastDate = localStorage.getItem(getStorageKey('date')) || '';
+	    let sentToday = 0;
+
+	    if (lastDate !== today) {
+	      localStorage.setItem(getStorageKey('date'), today);
+	      localStorage.setItem(getStorageKey('today'), '0');
+	    } else {
+	      sentToday = parseInt(localStorage.getItem(getStorageKey('today')) || '0', 10);
+	    }
+
+	    return {
+	      today,
+	      sentToday,
+	      totalSent: parseInt(localStorage.getItem(getStorageKey('total')) || '0', 10),
+	      history: JSON.parse(localStorage.getItem(getStorageKey('history')) || '[]')
+	    };
+	  }
+
+	  function setChannel(channel, el) {
+	    currentChannel = channel;
+	    document.querySelectorAll('.channel-tab').forEach(tab => tab.classList.remove('active'));
+	    el.classList.add('active');
+	    if (channel === 'imessage') checkIMessageHelper(true);
+	    refreshChannelState();
+	  }
+
+	  function refreshChannelState() {
+	    const config = channelConfig[currentChannel];
+	    const sendBtn = document.getElementById('sendBtn');
+	    document.getElementById('sendBtnText').textContent = config.buttonText;
+	    document.getElementById('sendBtnIcon').innerHTML = config.icon;
+	    sendBtn.classList.toggle('imessage', currentChannel === 'imessage');
+	    updateChannelHint();
+	    updateStats();
+	    renderHistory();
+	  }
+
+	  function updateChannelHint() {
+	    const hint = document.getElementById('channelHint');
+	    if (currentChannel === 'whatsapp') {
+	      hint.textContent = 'WhatsApp opens directly in a new tab.';
+	      return;
+	    }
+
+	    if (!helperStatus.checked) {
+	      hint.textContent = 'Checking local iMessage helper...';
+	      return;
+	    }
+
+	    if (helperStatus.available) {
+	      hint.textContent = 'Auto-paste is ready on this Mac.';
+	      return;
+	    }
+
+	    hint.textContent = helperStatus.error || "Auto-paste helper isn't running. Start node server.js for one-click iMessage paste.";
+	  }
+
+	  async function checkIMessageHelper(force = false) {
+	    if (helperStatus.checked && !force) return helperStatus.available;
+
+	    try {
+	      const response = await fetch(iMessageHelper.healthUrl, { method: 'GET' });
+	      if (!response.ok) throw new Error('Helper unavailable');
+	      helperStatus = {
+	        checked: true,
+	        available: true,
+	        error: ''
+	      };
+	    } catch (error) {
+	      helperStatus = {
+	        checked: true,
+	        available: false,
+	        error: "Auto-paste helper isn't running. Start node server.js for one-click iMessage paste."
+	      };
+	    }
+
+	    updateChannelHint();
+	    return helperStatus.available;
+	  }
+
+	  async function sendToIMessageHelper(phone, message) {
+	    try {
+	      const response = await fetch(iMessageHelper.sendUrl, {
+	        method: 'POST',
+	        headers: { 'Content-Type': 'application/json' },
+	        body: JSON.stringify({ phone, message })
+	      });
+
+	      const data = await response.json().catch(() => ({}));
+	      if (!response.ok || !data.ok) {
+	        helperStatus = {
+	          checked: true,
+	          available: false,
+	          error: data.error || 'The iMessage helper failed, so the message was copied instead.'
+	        };
+	        updateChannelHint();
+	        return { ok: false, error: helperStatus.error };
+	      }
+
+	      helperStatus = {
+	        checked: true,
+	        available: true,
+	        error: ''
+	      };
+	      updateChannelHint();
+	      return { ok: true };
+	    } catch (error) {
+	      helperStatus = {
+	        checked: true,
+	        available: false,
+	        error: "Auto-paste helper isn't running. Start node server.js for one-click iMessage paste."
+	      };
+	      updateChannelHint();
+	      return { ok: false, error: helperStatus.error };
+	    }
+	  }
+
+	  function buildChannelUrl(formattedPhone, message) {
+	    if (currentChannel === 'imessage') {
+	      return `sms:${formattedPhone}`;
+	    }
+	    return `https://wa.me/${getWhatsAppNumber(formattedPhone)}?text=${encodeURIComponent(message)}`;
+	  }
+
+	  async function copyToClipboard(text) {
+	    if (navigator.clipboard && window.isSecureContext) {
+	      await navigator.clipboard.writeText(text);
+	      return true;
+	    }
+
+	    const helper = document.createElement('textarea');
+	    helper.value = text;
+	    helper.setAttribute('readonly', '');
+	    helper.style.position = 'fixed';
+	    helper.style.opacity = '0';
+	    helper.style.pointerEvents = 'none';
+	    document.body.appendChild(helper);
+	    helper.select();
+	    helper.setSelectionRange(0, helper.value.length);
+
+	    let copied = false;
+	    try {
+	      copied = document.execCommand('copy');
+	    } finally {
+	      document.body.removeChild(helper);
+	    }
+
+	    return copied;
+	  }
+
+	  async function sendMessage() {
+	    const phone = document.getElementById('phone').value.trim();
+	    const message = document.getElementById('message').value.trim();
+
+	    if (!phone) { showToast('Enter a phone number first'); return; }
+	    if (!message) { showToast('Message cannot be empty'); return; }
+
+	    const formatted = normalizePhoneNumber(phone);
+	    const url = buildChannelUrl(formatted, message);
+	    const stats = getChannelStats();
+	    const config = channelConfig[currentChannel];
+	    let helperUsed = false;
+	    let copied = false;
+
+	    if (currentChannel === 'imessage') {
+	      if (await checkIMessageHelper()) {
+	        const helperResult = await sendToIMessageHelper(formatted, message);
+	        helperUsed = helperResult.ok;
+	      }
+
+	      if (!helperUsed) {
+	        copied = await copyToClipboard(message);
+	      }
+	    }
+
+	    const sentToday = stats.sentToday + 1;
+	    const totalSent = stats.totalSent + 1;
+	    localStorage.setItem(getStorageKey('today'), String(sentToday));
+	    localStorage.setItem(getStorageKey('total'), String(totalSent));
+	    localStorage.setItem(getStorageKey('date'), stats.today);
+
+	    const now = new Date();
+	    const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+	    const history = stats.history;
+	    history.unshift({ number: phone, time: timeStr, template: currentTemplate, channel: currentChannel });
+	    if (history.length > 10) history.pop();
+	    localStorage.setItem(getStorageKey('history'), JSON.stringify(history));
+
+	    refreshChannelState();
+	    showToast(
+	      currentChannel === 'imessage'
+	        ? (
+	          helperUsed
+	            ? 'Opened in iMessage and pasted ✓'
+	            : (copied ? 'Copied message for iMessage ✓ Paste with Cmd+V' : `${config.successToast} Paste with Cmd+V`)
+	        )
+	        : config.successToast
+	    );
+	    document.getElementById('phone').value = '';
+
+	    if (currentChannel === 'imessage') {
+	      if (!helperUsed) window.location.href = url;
+	    } else {
+	      window.open(url, '_blank');
+	    }
+	  }
+
+	  function updateStats() {
+	    const stats = getChannelStats();
+	    document.getElementById('sentCount').textContent = stats.sentToday;
+	    document.getElementById('totalCount').textContent = stats.totalSent;
+	  }
+
+	  function renderHistory() {
+	    const list = document.getElementById('historyList');
+	    const stats = getChannelStats();
+	    if (!stats.history.length) {
+	      list.innerHTML = '<div style="color: var(--muted); font-family: \'DM Mono\', monospace; font-size: 0.78rem;">No messages sent yet</div>';
+	      return;
+	    }
+	    list.innerHTML = stats.history.map(h => `
+	      <div class="history-item">
+	        <span class="history-num">${h.number}</span>
+	        <span class="history-badge">${templateLabels[h.template] || templateLabels.custom}</span>
+	        <span class="history-time">${h.time}</span>
+	      </div>
+	    `).join('');
+	  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+	  document.getElementById('phone').addEventListener('keydown', e => {
+	    if (e.key === 'Enter') sendMessage();
+	  });
+	</script>
+</body>
+</html>
